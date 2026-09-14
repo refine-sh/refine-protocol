@@ -235,10 +235,9 @@ is the subset present in the server's exact published registry snapshot,
 implemented by the server, and offered by the client. A client MUST close if
 the server activates an unoffered or unrecognized capability.
 
-The base registry is empty and `[]` is complete Protocol 1.0 behavior. An
+An empty activated set `[]` is complete Protocol 1.0 behavior. The current registry also offers the optional [suggestion shortcut capability](suggestion-shortcuts-v1.md). An
 extension may add optional fields, messages, or behavior only after activation.
-It cannot remove base messages, weaken validation or security, change base
-semantics, or make required behavior optional. Registered identifiers use a
+It cannot remove base messages, weaken validation or security, or make required behavior optional. Negotiated suggestion shortcuts may replace the standalone shortcut bindings as specified by suggestion-shortcuts.v1; all other base semantics remain unchanged. Registered identifiers use a
 publisher-controlled reverse-domain namespace and end in `.vN`; Refine-owned
 identifiers use `com.runjuu.refine.<feature>.vN`. Breaking semantics require a
 new identifier.

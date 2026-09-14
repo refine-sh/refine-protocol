@@ -1,3 +1,4 @@
+import { SUGGESTION_SHORTCUT_CAPABILITY, isSuggestionShortcut } from "./suggestion-shortcut.ts";
 import { lstat, readFile } from "node:fs/promises";
 import * as net from "node:net";
 import { dirname, isAbsolute, join } from "node:path";
@@ -8,6 +9,7 @@ export type ProtocolObject = Record<string, unknown>;
 export interface TransportSession {
   readonly serverEpoch: string;
   readonly runResumed: boolean;
+  readonly activatedCapabilities: readonly string[];
   send(message: ProtocolObject): Promise<void>;
   events(): AsyncIterable<ProtocolObject>;
   close(): Promise<void>;
@@ -860,7 +862,7 @@ function write(socket: net.Socket, data: Buffer): Promise<void> {
 export async function connectTransportSession(
   descriptorPath: string,
   hello: ProtocolObject,
-  knownCapabilities: readonly string[] = [],
+  knownCapabilities: readonly string[] = [SUGGESTION_SHORTCUT_CAPABILITY],
   options: TransportSessionOptions = {},
 ): Promise<TransportSession> {
   const descriptorDirectory = dirname(descriptorPath);
@@ -889,6 +891,7 @@ export async function connectTransportSession(
   const reader = new FrameReader(socket);
   let serverEpoch: string;
   let runResumed: boolean;
+  let activatedCapabilities: string[] = [];
   try {
     await write(socket, encodeFrame(authenticatedHello));
     const response = await withTimeout(reader.next(), 5_000, "handshake");
@@ -903,6 +906,7 @@ export async function connectTransportSession(
     if (serverEpoch !== descriptorEpoch) throw new ProtocolError("welcome epoch differs from descriptor epoch");
     runResumed = welcome.runResumed;
     const activated = welcome.capabilities;
+    activatedCapabilities = activated;
     const known = new Set(knownCapabilities);
     if (activated.some((item) => !offered.includes(item) || !known.has(item))) {
       throw new ProtocolError("server activated an unoffered or unrecognized capability");
@@ -928,6 +932,7 @@ export async function connectTransportSession(
   return {
     serverEpoch,
     runResumed,
+    activatedCapabilities,
     async send(message: ProtocolObject): Promise<void> {
       if (closed) throw new ProtocolError("session is closed");
       const sequence = validateCommandEnvelope(message);
@@ -947,6 +952,17 @@ export async function connectTransportSession(
         while (!closed) {
           const raw = await reader.next();
           const event = validateEventEnvelope(raw, expectedEventSequence, serverEpoch);
+          if (activatedCapabilities.includes(SUGGESTION_SHORTCUT_CAPABILITY)) {
+            const payload = record(raw.event, "event");
+            if (payload.type === "presentationContentReplaced") {
+              const content = record(payload.content, "content");
+              const interaction = record(content.interaction, "interaction");
+              const quick = record(interaction.quickApply, "quickApply");
+              if (!isSuggestionShortcut(quick.applyShortcut) || !isSuggestionShortcut(quick.dismissShortcut)) {
+                throw new ProtocolError("Malformed negotiated suggestion shortcut");
+              }
+            }
+          }
           const terminal = event.fatal || expectedEventSequence === UINT32_MAX;
           if (!terminal) expectedEventSequence += 1;
           yield event.value;
