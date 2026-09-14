@@ -1,3 +1,4 @@
+import { SUGGESTION_GESTURE_CAPABILITY, isSuggestionBinding } from "./suggestion-binding.ts";
 import { SUGGESTION_SHORTCUT_CAPABILITY, isSuggestionShortcut } from "./suggestion-shortcut.ts";
 import { lstat, readFile } from "node:fs/promises";
 import * as net from "node:net";
@@ -862,7 +863,7 @@ function write(socket: net.Socket, data: Buffer): Promise<void> {
 export async function connectTransportSession(
   descriptorPath: string,
   hello: ProtocolObject,
-  knownCapabilities: readonly string[] = [SUGGESTION_SHORTCUT_CAPABILITY],
+  knownCapabilities: readonly string[] = [SUGGESTION_SHORTCUT_CAPABILITY, SUGGESTION_GESTURE_CAPABILITY],
   options: TransportSessionOptions = {},
 ): Promise<TransportSession> {
   const descriptorDirectory = dirname(descriptorPath);
@@ -906,6 +907,9 @@ export async function connectTransportSession(
     if (serverEpoch !== descriptorEpoch) throw new ProtocolError("welcome epoch differs from descriptor epoch");
     runResumed = welcome.runResumed;
     const activated = welcome.capabilities;
+    if (activated.includes(SUGGESTION_SHORTCUT_CAPABILITY) && activated.includes(SUGGESTION_GESTURE_CAPABILITY)) {
+      throw new ProtocolError("server activated conflicting shortcut versions");
+    }
     activatedCapabilities = activated;
     const known = new Set(knownCapabilities);
     if (activated.some((item) => !offered.includes(item) || !known.has(item))) {
@@ -952,13 +956,14 @@ export async function connectTransportSession(
         while (!closed) {
           const raw = await reader.next();
           const event = validateEventEnvelope(raw, expectedEventSequence, serverEpoch);
-          if (activatedCapabilities.includes(SUGGESTION_SHORTCUT_CAPABILITY)) {
+          if (activatedCapabilities.includes(SUGGESTION_SHORTCUT_CAPABILITY) || activatedCapabilities.includes(SUGGESTION_GESTURE_CAPABILITY)) {
             const payload = record(raw.event, "event");
             if (payload.type === "presentationContentReplaced") {
               const content = record(payload.content, "content");
               const interaction = record(content.interaction, "interaction");
               const quick = record(interaction.quickApply, "quickApply");
-              if (!isSuggestionShortcut(quick.applyShortcut) || !isSuggestionShortcut(quick.dismissShortcut)) {
+              const validate = activatedCapabilities.includes(SUGGESTION_GESTURE_CAPABILITY) ? isSuggestionBinding : isSuggestionShortcut;
+              if (!validate(quick.applyShortcut) || !validate(quick.dismissShortcut)) {
                 throw new ProtocolError("Malformed negotiated suggestion shortcut");
               }
             }
