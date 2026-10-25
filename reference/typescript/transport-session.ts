@@ -1,3 +1,4 @@
+import { CHECK_DIAGNOSTICS_CAPABILITY, CheckDiagnosticRevisionHistory } from "./check-diagnostics.ts";
 import { SUGGESTION_GESTURE_CAPABILITY, isSuggestionBinding } from "./suggestion-binding.ts";
 import { SUGGESTION_SHORTCUT_CAPABILITY, isSuggestionShortcut } from "./suggestion-shortcut.ts";
 import { lstat, readFile } from "node:fs/promises";
@@ -863,7 +864,7 @@ function write(socket: net.Socket, data: Buffer): Promise<void> {
 export async function connectTransportSession(
   descriptorPath: string,
   hello: ProtocolObject,
-  knownCapabilities: readonly string[] = [SUGGESTION_SHORTCUT_CAPABILITY, SUGGESTION_GESTURE_CAPABILITY],
+  knownCapabilities: readonly string[] = [SUGGESTION_SHORTCUT_CAPABILITY, SUGGESTION_GESTURE_CAPABILITY, CHECK_DIAGNOSTICS_CAPABILITY],
   options: TransportSessionOptions = {},
 ): Promise<TransportSession> {
   const descriptorDirectory = dirname(descriptorPath);
@@ -920,6 +921,8 @@ export async function connectTransportSession(
     throw error;
   }
 
+  const diagnosticHistory = activatedCapabilities.includes(CHECK_DIAGNOSTICS_CAPABILITY)
+    ? new CheckDiagnosticRevisionHistory() : undefined;
   let closed = false;
   let expectedCommandSequence = integer(
     options.initialCommandSequence ?? 1,
@@ -943,9 +946,27 @@ export async function connectTransportSession(
       if (sequence !== expectedCommandSequence) {
         throw new ProtocolError(`command.sequence must be ${expectedCommandSequence}, received ${sequence}`);
       }
-      await write(socket, encodeFrame(message));
+      const frame = encodeFrame(message);
+      if (diagnosticHistory !== undefined) {
+        const command = record(message.command, "command");
+        const snapshot = command.type === "openDocument" || command.type === "replaceDocument"
+          ? command.snapshot
+          : command.type === "completeApply" ? record(command.outcome, "outcome").snapshot : undefined;
+        if (snapshot !== undefined) {
+          diagnosticHistory.remember(snapshot as { revision: string; sources: { sourceId: string; text: string }[] });
+        }
+      }
+      try {
+        await write(socket, frame);
+      } catch (error) {
+        closed = true;
+        diagnosticHistory?.clear();
+        socket.destroy();
+        throw error;
+      }
       if (sequence === UINT32_MAX) {
         closed = true;
+        diagnosticHistory?.clear();
         socket.end();
       } else {
         expectedCommandSequence += 1;
@@ -968,17 +989,26 @@ export async function connectTransportSession(
               }
             }
           }
+          if (diagnosticHistory !== undefined) {
+            const payload = record(raw.event, "event");
+            if (payload.type === "presentationContentReplaced"
+                && !diagnosticHistory.accepts(record(payload.content, "content"))) {
+              throw new ProtocolError("Malformed negotiated check diagnostics or missing revision evidence");
+            }
+          }
           const terminal = event.fatal || expectedEventSequence === UINT32_MAX;
           if (!terminal) expectedEventSequence += 1;
           yield event.value;
           if (terminal) {
             await withTimeout(reader.expectTerminalClose(), 5_000, "terminal server close");
             closed = true;
+            diagnosticHistory?.clear();
             return;
           }
         }
       } catch (error) {
         closed = true;
+        diagnosticHistory?.clear();
         socket.destroy();
         throw error;
       }
@@ -986,6 +1016,7 @@ export async function connectTransportSession(
     close(): Promise<void> {
       if (closed) return Promise.resolve();
       closed = true;
+      diagnosticHistory?.clear();
       return new Promise((resolve) => {
         socket.end(resolve);
       });

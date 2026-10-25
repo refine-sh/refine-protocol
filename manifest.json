@@ -5,9 +5,9 @@
     "major": 1,
     "minor": 0
   },
-  "artifactDigest": "07bb63547240cb721003e5ebb1116aefebc9369150a4757078b3a264e27d1f07",
-  "baseArtifactDigest": "20bbe7f66f4445936a8db28215d10d8a75a4db3fdfeaade40127999129f11b1d",
-  "capabilityRegistryDigest": "18fed80f891ed6292328487bb19f2270530674f42dbd0991325da58b7243496b",
+  "artifactDigest": "ac1693b3733fb81ccc6e44525a3eeb6f8a65245556ecebd4941146941dfbc300",
+  "baseArtifactDigest": "88cf8fd185ada2b107b8c05593ac55706e4686a0dc85873db767a94abd80dd97",
+  "capabilityRegistryDigest": "35ba1b6dfa2ea1f28876e706cdd959829c56d58befc334ef09c711e88edfde61",
   "jsonPositiveCaseIds": [
     "command-open-document",
     "command-replace-document-two-sources",
@@ -238,8 +238,37 @@
     "unknown-exponent-number",
     "unknown-unsafe-integer"
   ],
+  "checkDiagnosticCaseIds": [
+    "single-passage",
+    "omitted-only",
+    "canonical-kind-order",
+    "invalid-reason",
+    "invalid-kind",
+    "invalid-sourceId",
+    "empty",
+    "surrogate-split",
+    "out-of-bounds",
+    "unsafe-end",
+    "empty-diagnostics",
+    "duplicate-issue",
+    "too-many",
+    "negative-omitted",
+    "fractional-omitted",
+    "range-order",
+    "source-order",
+    "wrong-status-checking",
+    "wrong-status-pending",
+    "wrong-status-unavailable",
+    "wrong-status-closed",
+    "full-coverage",
+    "unactivated-ignored",
+    "old-server-no-field",
+    "distinct-128-issues",
+    "distinct-129-issues"
+  ],
   "stateScenarioIds": [
     "base-handshake",
+    "check-diagnostics",
     "fatal-fault",
     "golden-writing-session",
     "invalid-server-inputs",
@@ -270,7 +299,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "0493ef93e8927b4c3818efa3b07baa028d05c863bca92494051c0b515ed03b8f",
+      "sha256": "ee0a31f500012c98431f4e5844267abf5f7d485861e516100f9e16dba758d86a",
       "kind": "documentation"
     },
     {
@@ -285,7 +314,12 @@
     },
     {
       "path": "reference/typescript/README.md",
-      "sha256": "ab5e350c3e3c668d12ee447b595d8c9c1bf935901f1d9a6000e198bbb507e222",
+      "sha256": "84c798b40160189e5460aaad5af6ee211d777638f3a892943d3af65bacd9770e",
+      "kind": "reference"
+    },
+    {
+      "path": "reference/typescript/check-diagnostics.ts",
+      "sha256": "d45f464536e57eb41d78716b7909ed41dcf8b064a3fa6f0debcb0b6c0f30ee11",
       "kind": "reference"
     },
     {
@@ -295,7 +329,7 @@
     },
     {
       "path": "reference/typescript/package.json",
-      "sha256": "5651ebfdccc5ea522a265a0803c4a8253b1d441c0b04418c855d84b78bc57293",
+      "sha256": "94450197a457a0d78b438f7cd493e358e33ff3f4fa5ece753e06666a4ecde6f7",
       "kind": "reference"
     },
     {
@@ -310,7 +344,7 @@
     },
     {
       "path": "reference/typescript/transport-session.ts",
-      "sha256": "404209dad44bbff2ba28babbf19f556819030991b2f168b888f6ec7d72d330a2",
+      "sha256": "cf4913c535532f43662c2709a4f9a5b4ed063e9e701246264d9f3d447963ce44",
       "kind": "reference"
     },
     {
@@ -320,32 +354,37 @@
     },
     {
       "path": "registry/README.md",
-      "sha256": "8139328c9c1b48d06a8e25b624004f3b773f83ffbb5e809c70f6a483e4dea9b6",
+      "sha256": "11661aa2193fe499d685d007d560e5975647fc8e9e36523862cf5c073a727657",
       "kind": "registry"
     },
     {
       "path": "registry/capabilities.json",
-      "sha256": "18fed80f891ed6292328487bb19f2270530674f42dbd0991325da58b7243496b",
+      "sha256": "35ba1b6dfa2ea1f28876e706cdd959829c56d58befc334ef09c711e88edfde61",
       "kind": "registry"
     },
     {
       "path": "runner/README.md",
-      "sha256": "b5c94f749909ee39bc2c0a579b687f49194585f3019ea9ce435098cfdc52aae1",
+      "sha256": "d6f24d98637066563284b72f310c3606f15669e11f7d1d86657a6bc37d64ffa0",
       "kind": "runner"
     },
     {
       "path": "runner/conformance.py",
-      "sha256": "c779602f778453610f4772b2097098ce5571b2841be672f19ac6adeb422e935c",
+      "sha256": "340b136c4390ec9f631e486729bd468c3fdb3992badb56c983fa4a7858d34e70",
       "kind": "runner"
     },
     {
       "path": "runner/update_manifest.py",
-      "sha256": "8487ae46e945438e2fdbdf50f1822f9bc978a5ff0f44957cd30354a97a2a9370",
+      "sha256": "b6374bb01d915d5c241825e92b0ac92c5277a58a3c99005f838217c54046510e",
       "kind": "runner"
     },
     {
       "path": "schema/capability-registry.schema.json",
       "sha256": "763f5a6ab23cce91396218a7bd612ed58dcee8e569e37b19ba988952c1115d17",
+      "kind": "schema"
+    },
+    {
+      "path": "schema/check-diagnostics.schema.json",
+      "sha256": "0c5ea222a82603d322031febbb98a8de7a99583206b53406e36a8f6c7286165b",
       "kind": "schema"
     },
     {
@@ -389,8 +428,13 @@
       "kind": "schema"
     },
     {
+      "path": "spec/check-diagnostics-v1.md",
+      "sha256": "eeb884fb1c9b9c668bef2fca876851d1d01320617f2503c8ee5e32e9abb9bc30",
+      "kind": "spec"
+    },
+    {
       "path": "spec/protocol.md",
-      "sha256": "3437a2fef09717d403512d374909dec9982d6f8fda6e124cc9712de7fd37d115",
+      "sha256": "a9102d50a92b8b6a222b9db45fff763411adbf4f5e068e9a71a25da28af533f6",
       "kind": "spec"
     },
     {
@@ -414,6 +458,16 @@
       "kind": "documentation"
     },
     {
+      "path": "tests/test_check_diagnostics.py",
+      "sha256": "db95607d9bd0829eeb1800f77e02c1152c9c68b1fb9738031242a79490e18a05",
+      "kind": "documentation"
+    },
+    {
+      "path": "tests/test_check_diagnostics_reference.py",
+      "sha256": "93d2a815ade711e80aaf6a109ab8083656a2de5ec81563817b4be43bcd3cbc1d",
+      "kind": "documentation"
+    },
+    {
       "path": "tests/test_public_seam.py",
       "sha256": "ded519a6ff772683a057c96ff352f7feb4fc3f6db2b6a8c9872a7960b0f08ba6",
       "kind": "documentation"
@@ -422,6 +476,11 @@
       "path": "tests/test_suggestion_shortcuts.py",
       "sha256": "dd6faab0e631d26f44a60d57a12179fa4283dad7e31a08aec9d5114321443523",
       "kind": "documentation"
+    },
+    {
+      "path": "vectors/check-diagnostics/presentations.json",
+      "sha256": "9fc744630ac1989cade5249dfaf080c498c91157de59a7f7b4f4ef7da35a9fc1",
+      "kind": "vectors"
     },
     {
       "path": "vectors/frames/framing.json",
@@ -496,6 +555,11 @@
     {
       "path": "vectors/state/base-handshake.json",
       "sha256": "92795e8552bcf3d079095a1f052954480ae56407d32f161e5927f7b56bc6934d",
+      "kind": "vectors"
+    },
+    {
+      "path": "vectors/state/check-diagnostics.json",
+      "sha256": "c71c045eb2d5e552c5436c600f701a374a41e98718beb157b5dcce8520448687",
       "kind": "vectors"
     },
     {

@@ -12,6 +12,7 @@ This dependency-free source demonstrates the intentionally small public seam:
 - send validated, contiguous command envelopes and close at client-sequence
   exhaustion;
 - consume validated, contiguous, epoch-bound event envelopes;
+- validate negotiated check diagnostics against the original sent revision;
 - close on malformed frames or events and require close after fatal faults or
   server-sequence exhaustion; and
 - close the session.
@@ -40,3 +41,23 @@ to standard error.
 The decoder applies the global portable JSON profile to unknown members before
 ignoring them. The source remains nonnormative; the schemas and specification
 are authoritative.
+
+The optional `com.runjuu.refine.check-diagnostics.v1` capability is recognized by
+default, but is offered only when the caller includes it in `hello.capabilities`.
+When activated, the session checks diagnostic shape, complete/partial status,
+known kinds and reasons, canonical source/range ordering, deduplication, and
+source-local UTF-16 scalar boundaries. Unactivated diagnostic fields are ignored
+after portable JSON validation; presentations without the field remain valid.
+
+For `openDocument`, `replaceDocument`, and snapshots in `completeApply`, the
+session captures source order, UTF-16 lengths, and packed surrogate-split offsets
+once when sending, after base snapshot and portable JSON validation. The metadata
+helper expects those validated inputs. It retains no historical source text and
+does no source-text scan while receiving presentations. The history keeps at most 64 revisions and
+4 MiB of coordinate payload (UTF-16 identity bytes, lengths, and packed offsets).
+Missing or evicted revision evidence closes the session, including for an
+omitted-only diagnostic object. A newer snapshot cannot validate an older
+revision. This history belongs to one connection: after reconnect, diagnostics
+for revisions not resent on that connection fail closed. A runtime that retains
+run state across connections must own the corresponding diagnostic evidence;
+the reference does not implement that reconnect policy.
