@@ -7,7 +7,7 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "check": "node --check check-diagnostics.ts && node --check transport-session.ts && node --check cli.ts",
+    "check": "node --check check-diagnostics.ts && node --check wavy-underline-highlight.ts && node --check transport-session.ts && node --check cli.ts",
     "test": "python3 -m unittest discover -s ../../tests -v"
   }
 }

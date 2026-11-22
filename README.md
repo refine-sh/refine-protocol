@@ -10,7 +10,8 @@ It contains:
 - the [normative protocol specification](spec/protocol.md);
 - normative JSON Schemas in [`schema/`](schema/);
 - a digest-bound [capability registry](registry/capabilities.json), including
-  optional [partial-check diagnostics](spec/check-diagnostics-v1.md);
+  optional [partial-check diagnostics](spec/check-diagnostics-v1.md) and a
+  [wavy underline highlight style](spec/wavy-underline-highlight-v1.md);
 - positive, negative, framed-byte, and state-machine vectors in `vectors/`;
 - a dependency-free conformance runner and fake Refine peer in `runner/`; and
 - a nonnormative TypeScript transport-session client in `reference/typescript/`.
@@ -56,7 +57,7 @@ order; `baseArtifactDigest` filters the same ordered entries to kinds `schema`,
 `spec`, and `vectors`.
 
 The manifest also carries exact, ordered inventories of every positive JSON,
-negative JSON, frame, check-diagnostic, and state-scenario ID. The manifest updater preserves
+negative JSON, frame, check-diagnostic, wavy-underline-highlight, and state-scenario ID. The manifest updater preserves
 those inventories instead of deriving away removed coverage; verification
 compares them with the shipped vector contents.
 

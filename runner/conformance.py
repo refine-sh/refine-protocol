@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import fcntl
 import hashlib
 import json
@@ -23,6 +24,7 @@ MAX_SOURCE_BYTES = 1_048_576
 MAX_SAFE_INTEGER = 9_007_199_254_740_991
 PROTOCOL = {"major": 1, "minor": 0}
 CHECK_DIAGNOSTICS_CAPABILITY = "com.runjuu.refine.check-diagnostics.v1"
+WAVY_UNDERLINE_HIGHLIGHT_CAPABILITY = "com.runjuu.refine.wavy-underline-highlight.v1"
 EXCLUDED_ROOTS = {".git", "__pycache__"}
 EXCLUDED_FILES = {"manifest.json", ".DS_Store"}
 
@@ -847,6 +849,12 @@ def verify_state_vector(
             message = substitute(state_step_message(step, messages), token, epoch_placeholder)
             validate_portable_value(message)
             invalid = step.get("invalid")
+            try:
+                message = base_highlight_view(message, welcome, store)
+            except SchemaError:
+                if invalid == "schema" and step.get("direction") == "server":
+                    continue
+                raise
             message_schema = (
                 "schema/handshake.schema.json"
                 if message.get("type") in ("hello", "welcome", "rejected")
@@ -1116,6 +1124,10 @@ def verify_manifest(root: Path) -> Mapping[str, Any]:
             sorted((root / "vectors" / "check-diagnostics").glob("*.json")),
             "check diagnostics",
         ),
+        "wavyUnderlineHighlightCaseIds": case_inventory(
+            sorted((root / "vectors" / "wavy-underline-highlight").glob("*.json")),
+            "wavy underline highlight",
+        ),
         "frameCaseIds": case_inventory(
             sorted((root / "vectors" / "frames").glob("*.json")),
             "frame",
@@ -1221,6 +1233,51 @@ def validate_state_check_diagnostics(
     validate_check_diagnostics(content, sources, True, store)
 
 
+def validate_highlight_appearance(appearance: Any, activated: bool, store: SchemaStore) -> None:
+    validate_portable_value(appearance)
+    schema = (
+        "schema/wavy-underline-highlight.schema.json"
+        if activated
+        else "schema/shared.schema.json#/$defs/appearance"
+    )
+    validate_with_schema(appearance, schema, store)
+
+
+def base_highlight_view(
+    message: Mapping[str, Any],
+    welcome: Optional[Mapping[str, Any]],
+    store: SchemaStore,
+) -> Mapping[str, Any]:
+    """Validate an activated wavyUnderline appearance and return its base underline view."""
+    if welcome is None or WAVY_UNDERLINE_HIGHLIGHT_CAPABILITY not in welcome["capabilities"]:
+        return message
+    event = message.get("event") if message.get("type") == "event" else None
+    if not isinstance(event, dict) or event.get("type") != "presentationContentReplaced":
+        return message
+    content = event.get("content")
+    appearance = content.get("appearance") if isinstance(content, dict) else None
+    highlight = appearance.get("highlight") if isinstance(appearance, dict) else None
+    if not isinstance(highlight, dict) or highlight.get("style") != "wavyUnderline":
+        return message
+    validate_highlight_appearance(appearance, True, store)
+    view = copy.deepcopy(dict(message))
+    view["event"]["content"]["appearance"]["highlight"]["style"] = "underline"
+    return view
+
+
+def verify_wavy_underline_highlight_vectors(root: Path, store: SchemaStore) -> int:
+    cases = load_json(root / "vectors/wavy-underline-highlight/appearances.json")["cases"]
+    for case in cases:
+        try:
+            validate_highlight_appearance(case["appearance"], case["activated"], store)
+            valid = True
+        except ConformanceError:
+            valid = False
+        if valid != case["valid"]:
+            raise ConformanceError("wavy-underline-highlight-vector", case["id"])
+    return len(cases)
+
+
 def verify_check_diagnostic_vectors(root: Path, store: SchemaStore) -> int:
     cases = load_json(root / "vectors/check-diagnostics/presentations.json")["cases"]
     for case in cases:
@@ -1242,6 +1299,7 @@ def verify(root: Path) -> Mapping[str, Any]:
     published = published_capability_ids(root, store)
     verify_shortcut_vectors(root, store)
     check_diagnostics = verify_check_diagnostic_vectors(root, store)
+    wavy_underline_highlight = verify_wavy_underline_highlight_vectors(root, store)
     positive, negative = verify_json_vectors(root, store, published)
     frames = verify_frame_vectors(root, store, published)
     states = verify_state_vectors(root, store, published)
@@ -1255,6 +1313,7 @@ def verify(root: Path) -> Mapping[str, Any]:
         "jsonNegative": negative,
         "frameVectors": frames,
         "checkDiagnosticVectors": check_diagnostics,
+        "wavyUnderlineHighlightVectors": wavy_underline_highlight,
         "stateVectors": states,
     }
 

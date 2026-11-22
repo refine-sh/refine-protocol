@@ -61,3 +61,9 @@ revision. This history belongs to one connection: after reconnect, diagnostics
 for revisions not resent on that connection fail closed. A runtime that retains
 run state across connections must own the corresponding diagnostic evidence;
 the reference does not implement that reconnect policy.
+
+The optional `com.runjuu.refine.wavy-underline-highlight.v1` capability is also
+recognized by default and offered only when the caller includes it in
+`hello.capabilities`. When activated, the session accepts `wavyUnderline` as
+`appearance.highlight.style` and still rejects every other unknown style. Without
+activation it keeps the base style enum and rejects `wavyUnderline`.

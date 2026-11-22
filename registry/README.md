@@ -9,9 +9,11 @@ specifications:
   shortcut combinations;
 - [suggestion-shortcuts.v2](../spec/suggestion-shortcuts-v2.md) adds modifier gestures;
 - [standalone-modifier-shortcuts.v1](../spec/standalone-modifier-shortcuts-v1.md)
-  defines the standalone modifier bridge; and
+  defines the standalone modifier bridge;
 - [check-diagnostics.v1](../spec/check-diagnostics-v1.md) identifies unchecked
-  passages in partial results without carrying source text.
+  passages in partial results without carrying source text; and
+- [wavy-underline-highlight.v1](../spec/wavy-underline-highlight-v1.md) adds the
+  `wavyUnderline` highlight style, with an `underline` fallback for base clients.
 
 Future entries are append-only, immutable, versioned identifiers in a
 publisher-controlled reverse-domain namespace, ending in `.vN`; Refine-owned

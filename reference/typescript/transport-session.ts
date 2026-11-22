@@ -1,6 +1,7 @@
 import { CHECK_DIAGNOSTICS_CAPABILITY, CheckDiagnosticRevisionHistory } from "./check-diagnostics.ts";
 import { SUGGESTION_GESTURE_CAPABILITY, isSuggestionBinding } from "./suggestion-binding.ts";
 import { SUGGESTION_SHORTCUT_CAPABILITY, isSuggestionShortcut } from "./suggestion-shortcut.ts";
+import { BASE_HIGHLIGHT_STYLES, WAVY_UNDERLINE_HIGHLIGHT_CAPABILITY, highlightStyles } from "./wavy-underline-highlight.ts";
 import { lstat, readFile } from "node:fs/promises";
 import * as net from "node:net";
 import { dirname, isAbsolute, join } from "node:path";
@@ -291,10 +292,10 @@ function validateApplyRequest(value: unknown, context: string): void {
   });
 }
 
-function validateAppearance(value: unknown, context: string): void {
+function validateAppearance(value: unknown, context: string, styles: readonly string[]): void {
   const appearance = record(value, context);
   const highlight = record(required(appearance, "highlight", context), `${context}.highlight`);
-  enumeration(required(highlight, "style", `${context}.highlight`), ["underline", "dashedUnderline", "highlight"], `${context}.highlight.style`);
+  enumeration(required(highlight, "style", `${context}.highlight`), styles, `${context}.highlight.style`);
   for (const name of ["grammarColor", "fluencyColor"] as const) {
     const color = string(required(highlight, name, `${context}.highlight`), `${context}.highlight.${name}`);
     if (!/^#[0-9A-F]{6}$/.test(color)) throw new ProtocolError(`${context}.highlight.${name} is not an sRGB color`);
@@ -343,13 +344,13 @@ function validateSuggestion(value: unknown, context: string): void {
   uniqueEnumArray(required(suggestion, "availableActions", context), ACTIONS, `${context}.availableActions`);
 }
 
-function validatePresentation(value: unknown, context: string): void {
+function validatePresentation(value: unknown, context: string, styles: readonly string[]): void {
   const content = record(value, context);
   visibleIdentifier(required(content, "documentRevision", context), `${context}.documentRevision`);
   const status = enumeration(required(content, "status", context), ["pending", "checking", "complete", "unavailable", "closed"], `${context}.status`);
   const suggestions = array(required(content, "suggestions", context), `${context}.suggestions`);
   suggestions.forEach((item, index) => validateSuggestion(item, `${context}.suggestions[${index}]`));
-  validateAppearance(required(content, "appearance", context), `${context}.appearance`);
+  validateAppearance(required(content, "appearance", context), `${context}.appearance`, styles);
   validateInteraction(required(content, "interaction", context), `${context}.interaction`);
   if (has(content, "progress")) {
     const progress = record(content.progress, `${context}.progress`);
@@ -467,7 +468,7 @@ function validateWelcome(value: ProtocolObject): { serverEpoch: string; runResum
   return { serverEpoch, runResumed, capabilities };
 }
 
-function validateEventPayload(value: ProtocolObject, context: string): boolean {
+function validateEventPayload(value: ProtocolObject, context: string, styles: readonly string[]): boolean {
   const type = string(required(value, "type", context), `${context}.type`);
   switch (type) {
     case "documentAccepted":
@@ -478,7 +479,7 @@ function validateEventPayload(value: ProtocolObject, context: string): boolean {
       return false;
     case "presentationContentReplaced":
       visibleIdentifier(required(value, "checkId", context), `${context}.checkId`);
-      validatePresentation(required(value, "content", context), `${context}.content`);
+      validatePresentation(required(value, "content", context), `${context}.content`, styles);
       return false;
     case "applyRequested":
       visibleIdentifier(required(value, "actionId", context), `${context}.actionId`);
@@ -507,6 +508,7 @@ function validateEventEnvelope(
   value: ProtocolObject,
   expectedSequence: number,
   serverEpoch: string,
+  styles: readonly string[] = BASE_HIGHLIGHT_STYLES,
 ): { value: ProtocolObject; fatal: boolean } {
   if (value.type !== "event") throw new ProtocolError("server frame must be an event envelope");
   const sequence = integer(value.sequence, 1, UINT32_MAX, "event.sequence");
@@ -519,7 +521,7 @@ function validateEventEnvelope(
     visibleIdentifier(value.causeCommandId, "event.causeCommandId");
   }
   const event = record(value.event, "event.event");
-  return { value, fatal: validateEventPayload(event, "event.event") };
+  return { value, fatal: validateEventPayload(event, "event.event", styles) };
 }
 
 function validateCommandPayload(value: ProtocolObject, context: string): void {
@@ -864,7 +866,7 @@ function write(socket: net.Socket, data: Buffer): Promise<void> {
 export async function connectTransportSession(
   descriptorPath: string,
   hello: ProtocolObject,
-  knownCapabilities: readonly string[] = [SUGGESTION_SHORTCUT_CAPABILITY, SUGGESTION_GESTURE_CAPABILITY, CHECK_DIAGNOSTICS_CAPABILITY],
+  knownCapabilities: readonly string[] = [SUGGESTION_SHORTCUT_CAPABILITY, SUGGESTION_GESTURE_CAPABILITY, CHECK_DIAGNOSTICS_CAPABILITY, WAVY_UNDERLINE_HIGHLIGHT_CAPABILITY],
   options: TransportSessionOptions = {},
 ): Promise<TransportSession> {
   const descriptorDirectory = dirname(descriptorPath);
@@ -921,6 +923,7 @@ export async function connectTransportSession(
     throw error;
   }
 
+  const styles = highlightStyles(activatedCapabilities);
   const diagnosticHistory = activatedCapabilities.includes(CHECK_DIAGNOSTICS_CAPABILITY)
     ? new CheckDiagnosticRevisionHistory() : undefined;
   let closed = false;
@@ -976,7 +979,7 @@ export async function connectTransportSession(
       try {
         while (!closed) {
           const raw = await reader.next();
-          const event = validateEventEnvelope(raw, expectedEventSequence, serverEpoch);
+          const event = validateEventEnvelope(raw, expectedEventSequence, serverEpoch, styles);
           if (activatedCapabilities.includes(SUGGESTION_SHORTCUT_CAPABILITY) || activatedCapabilities.includes(SUGGESTION_GESTURE_CAPABILITY)) {
             const payload = record(raw.event, "event");
             if (payload.type === "presentationContentReplaced") {

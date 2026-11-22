@@ -5,9 +5,9 @@
     "major": 1,
     "minor": 0
   },
-  "artifactDigest": "ac1693b3733fb81ccc6e44525a3eeb6f8a65245556ecebd4941146941dfbc300",
-  "baseArtifactDigest": "88cf8fd185ada2b107b8c05593ac55706e4686a0dc85873db767a94abd80dd97",
-  "capabilityRegistryDigest": "35ba1b6dfa2ea1f28876e706cdd959829c56d58befc334ef09c711e88edfde61",
+  "artifactDigest": "a84303cb0ba9ed8bbb144eea2499e65cb100a10e05e53e5209c0a616706bd35c",
+  "baseArtifactDigest": "2c4b8615b2f87d7729da40af4deed68eebf8d8504bc7231bdc19bccecbcbe759",
+  "capabilityRegistryDigest": "bdb5de898ca909dbec8d1b43a8d42aececb080c0c7b95c9116833dfb67817406",
   "jsonPositiveCaseIds": [
     "command-open-document",
     "command-replace-document-two-sources",
@@ -266,6 +266,23 @@
     "distinct-128-issues",
     "distinct-129-issues"
   ],
+  "wavyUnderlineHighlightCaseIds": [
+    "activated-wavy-underline",
+    "activated-underline",
+    "activated-dashed-underline",
+    "activated-highlight",
+    "unactivated-underline-fallback",
+    "unactivated-dashed-underline",
+    "unactivated-highlight",
+    "unactivated-wavy-underline",
+    "activated-unknown-style",
+    "activated-case-mismatch",
+    "activated-wavy-lowercase-color",
+    "activated-wavy-missing-color",
+    "activated-wavy-missing-diff",
+    "activated-wavy-nonboolean-whitespace",
+    "unactivated-unknown-style"
+  ],
   "stateScenarioIds": [
     "base-handshake",
     "check-diagnostics",
@@ -279,7 +296,8 @@
     "sequence-exhaustion",
     "suggestion-shortcuts",
     "typed-rejections",
-    "unicode-scalar-coordinates"
+    "unicode-scalar-coordinates",
+    "wavy-underline-highlight"
   ],
   "artifacts": [
     {
@@ -299,7 +317,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "ee0a31f500012c98431f4e5844267abf5f7d485861e516100f9e16dba758d86a",
+      "sha256": "a8cdb95b8e4c16503c7b67d8eef78b95b076f663a494880698a86639500286ba",
       "kind": "documentation"
     },
     {
@@ -314,7 +332,7 @@
     },
     {
       "path": "reference/typescript/README.md",
-      "sha256": "84c798b40160189e5460aaad5af6ee211d777638f3a892943d3af65bacd9770e",
+      "sha256": "138c0cb13fe679807116e1a14d008fc87a3813176eb5cd95db7fbbb12c4d8c09",
       "kind": "reference"
     },
     {
@@ -329,7 +347,7 @@
     },
     {
       "path": "reference/typescript/package.json",
-      "sha256": "94450197a457a0d78b438f7cd493e358e33ff3f4fa5ece753e06666a4ecde6f7",
+      "sha256": "bcdf845770c9dd6d9a207e9a1c5416b5eed5c6e221c78130be9ef9148c7c96c2",
       "kind": "reference"
     },
     {
@@ -344,7 +362,7 @@
     },
     {
       "path": "reference/typescript/transport-session.ts",
-      "sha256": "cf4913c535532f43662c2709a4f9a5b4ed063e9e701246264d9f3d447963ce44",
+      "sha256": "aa1c87306e72d0d92565cdc82373208ec8cd3bc7551c3f8a11756f2ca9daa0f2",
       "kind": "reference"
     },
     {
@@ -353,28 +371,33 @@
       "kind": "reference"
     },
     {
+      "path": "reference/typescript/wavy-underline-highlight.ts",
+      "sha256": "5bbb548775a88cdd0031a5ecac12aed68f68ac7ed05e4bf5f5e9c13114eb5a6f",
+      "kind": "reference"
+    },
+    {
       "path": "registry/README.md",
-      "sha256": "11661aa2193fe499d685d007d560e5975647fc8e9e36523862cf5c073a727657",
+      "sha256": "4686a0a2542d1f5b574da74fd2ddf6679e00a8379d94316f1c1d877f11fc84b7",
       "kind": "registry"
     },
     {
       "path": "registry/capabilities.json",
-      "sha256": "35ba1b6dfa2ea1f28876e706cdd959829c56d58befc334ef09c711e88edfde61",
+      "sha256": "bdb5de898ca909dbec8d1b43a8d42aececb080c0c7b95c9116833dfb67817406",
       "kind": "registry"
     },
     {
       "path": "runner/README.md",
-      "sha256": "d6f24d98637066563284b72f310c3606f15669e11f7d1d86657a6bc37d64ffa0",
+      "sha256": "542fe93fa3d65677f5d81f9887e63aa37a136e98e152de16b471977b97d55f3a",
       "kind": "runner"
     },
     {
       "path": "runner/conformance.py",
-      "sha256": "340b136c4390ec9f631e486729bd468c3fdb3992badb56c983fa4a7858d34e70",
+      "sha256": "bca74b8a168795d10257106fda09acc80a944ff88d40e6ea2c436f9e4242602d",
       "kind": "runner"
     },
     {
       "path": "runner/update_manifest.py",
-      "sha256": "b6374bb01d915d5c241825e92b0ac92c5277a58a3c99005f838217c54046510e",
+      "sha256": "9da857c91b667ef6ae39bfe044691c9b4ecdbe42bc243c436668ddadd24d6b99",
       "kind": "runner"
     },
     {
@@ -428,13 +451,18 @@
       "kind": "schema"
     },
     {
+      "path": "schema/wavy-underline-highlight.schema.json",
+      "sha256": "df060bc4453877891edda327131be0a882bfc35f8863268a7cc47cd9d5c02d76",
+      "kind": "schema"
+    },
+    {
       "path": "spec/check-diagnostics-v1.md",
       "sha256": "eeb884fb1c9b9c668bef2fca876851d1d01320617f2503c8ee5e32e9abb9bc30",
       "kind": "spec"
     },
     {
       "path": "spec/protocol.md",
-      "sha256": "a9102d50a92b8b6a222b9db45fff763411adbf4f5e068e9a71a25da28af533f6",
+      "sha256": "797021e01ea1619b201a1e35599cc9bf329a879edf47df886d05dd2ead55ff2c",
       "kind": "spec"
     },
     {
@@ -450,6 +478,11 @@
     {
       "path": "spec/suggestion-shortcuts-v2.md",
       "sha256": "de63940ca66ab7f2f2d0add45928396aeab084b2df9be47c8e7703fb2799ea08",
+      "kind": "spec"
+    },
+    {
+      "path": "spec/wavy-underline-highlight-v1.md",
+      "sha256": "6f0ff750e64081edfb9a2c1fe8d584b1c540912c553b4be11d797e6caf6ae724",
       "kind": "spec"
     },
     {
@@ -475,6 +508,11 @@
     {
       "path": "tests/test_suggestion_shortcuts.py",
       "sha256": "dd6faab0e631d26f44a60d57a12179fa4283dad7e31a08aec9d5114321443523",
+      "kind": "documentation"
+    },
+    {
+      "path": "tests/test_wavy_underline_highlight.py",
+      "sha256": "e377c4df8dc60be721b76020044c0f52456677d8ac8273a91c0698d4fb2160a1",
       "kind": "documentation"
     },
     {
@@ -615,6 +653,16 @@
     {
       "path": "vectors/state/unicode-scalar-coordinates.json",
       "sha256": "7ab4430f30e6b6d69bda033386cc3841216aa84c0d679b8087972dcca12d1a4e",
+      "kind": "vectors"
+    },
+    {
+      "path": "vectors/state/wavy-underline-highlight.json",
+      "sha256": "f0bce1584127ad46be581f21b53a7b5ac5c4a6069375545104177aa723ccfb15",
+      "kind": "vectors"
+    },
+    {
+      "path": "vectors/wavy-underline-highlight/appearances.json",
+      "sha256": "7932c61817ce5804e72894298b7bfe16672d50f7f7cf841cedc4f74a00136789",
       "kind": "vectors"
     }
   ]
